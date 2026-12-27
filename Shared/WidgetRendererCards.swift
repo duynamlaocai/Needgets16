@@ -629,7 +629,8 @@ struct HealthStepsWidgetCard: View {
     let design: WidgetDesign
 
     var body: some View {
-        let steps = 5420
+        let health = LiveSystemSnapshot.load().health
+        let steps = health.steps
         let pct = min(1.0, Double(steps) / Double(max(1, design.stepGoal)))
         VStack(alignment: .leading, spacing: 6) {
             HStack {
@@ -643,11 +644,14 @@ struct HealthStepsWidgetCard: View {
                     .foregroundColor(design.palette.accentColor)
             }
             Spacer(minLength: 0)
-            Text("\(steps)")
-                .font(design.fontStyle.font(size: 32, weight: .bold))
-            Text("Mục tiêu \(design.stepGoal) bước")
+            Text(health.isAuthorized ? "\(steps)" : "Chưa bật")
+                .font(design.fontStyle.font(size: health.isAuthorized ? 32 : 20, weight: .bold))
+            Text(health.isAuthorized
+                 ? String(format: "%.1f km · %d kcal", health.distanceKm, health.activeCalories)
+                 : "Bật Sức khỏe trong Cài đặt")
                 .font(.system(size: 10))
                 .foregroundColor(design.palette.secondaryText)
+                .lineLimit(1)
             GeometryReader { geo in
                 ZStack(alignment: .leading) {
                     Capsule().fill(design.palette.cardOverlay)
@@ -814,17 +818,21 @@ struct VocabWidgetCard: View {
     let design: WidgetDesign
 
     var body: some View {
+        let daily = FengShuiEngine.wordOfTheDay()
+        let word = (design.vocabFront == "Serendipity" || design.vocabFront.isEmpty) ? daily.word : design.vocabFront
+        let meaning = (design.vocabFront == "Serendipity" || design.vocabFront.isEmpty) ? "\(daily.phonetic) · \(daily.meaningVi)" : design.vocabBack
         VStack(alignment: .leading, spacing: 6) {
             Text("TỪ VỰNG HÔM NAY")
                 .font(.system(size: 9, weight: .bold))
                 .foregroundColor(design.palette.accentColor)
             Spacer(minLength: 0)
-            Text(design.vocabFront)
+            Text(word)
                 .font(design.fontStyle.font(size: 22, weight: .bold))
                 .minimumScaleFactor(0.7)
-            Text(design.vocabBack)
-                .font(.system(size: 12))
+            Text(meaning)
+                .font(.system(size: 11))
                 .foregroundColor(design.palette.secondaryText)
+                .lineLimit(2)
             Spacer(minLength: 0)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -886,18 +894,21 @@ struct MusicWidgetCard: View {
     let design: WidgetDesign
 
     var body: some View {
+        let music = LiveSystemSnapshot.load().music
         VStack(alignment: .leading, spacing: 8) {
             HStack {
-                Image(systemName: "music.note")
+                Image(systemName: music.isPlaying ? "waveform" : "music.note")
                     .padding(8)
                     .background(design.palette.cardOverlay)
                     .clipShape(RoundedRectangle(cornerRadius: 8))
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Apple Music")
+                    Text(music.title)
                         .font(.system(size: 12, weight: .bold))
-                    Text("Chạm để mở Nhạc")
+                        .lineLimit(1)
+                    Text(music.artist)
                         .font(.system(size: 10))
                         .foregroundColor(design.palette.secondaryText)
+                        .lineLimit(1)
                 }
                 Spacer()
             }
@@ -905,7 +916,7 @@ struct MusicWidgetCard: View {
             HStack(spacing: 22) {
                 Spacer()
                 Image(systemName: "backward.fill")
-                Image(systemName: "play.circle.fill")
+                Image(systemName: music.isPlaying ? "pause.circle.fill" : "play.circle.fill")
                     .font(.system(size: 26))
                     .foregroundColor(design.palette.accentColor)
                 Image(systemName: "forward.fill")

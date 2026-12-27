@@ -141,6 +141,53 @@ struct MyWidgetsView: View {
                     }
                 }
             }
+        case .focusTimer, .kidsTimer:
+            HStack {
+                Button("Bắt đầu \(design.focusMinutes) phút (+Chuông)") {
+                    var updated = design
+                    updated.focusEndDate = Date().addingTimeInterval(TimeInterval(design.focusMinutes * 60))
+                    store.updateWidget(updated)
+                    SystemDataManager.shared.scheduleTimerNotification(
+                        title: design.title,
+                        body: "Đã hết \(design.focusMinutes) phút hẹn giờ!",
+                        seconds: design.focusMinutes * 60
+                    )
+                }
+                .buttonStyle(.borderedProminent)
+                if design.focusEndDate != nil {
+                    Button("Dừng") {
+                        var updated = design
+                        updated.focusEndDate = nil
+                        store.updateWidget(updated)
+                    }
+                    .buttonStyle(.bordered)
+                }
+            }
+        case .musicPlayer:
+            HStack(spacing: 12) {
+                Button { SystemDataManager.shared.previousTrack() } label: { Image(systemName: "backward.fill") }
+                    .buttonStyle(.bordered)
+                Button { SystemDataManager.shared.toggleMusicPlayPause() } label: { Label("Phát / Dừng", systemImage: "playpause.fill") }
+                    .buttonStyle(.borderedProminent)
+                Button { SystemDataManager.shared.nextTrack() } label: { Image(systemName: "forward.fill") }
+                    .buttonStyle(.bordered)
+            }
+        case .vocabCard:
+            Button {
+                let daily = FengShuiEngine.wordOfTheDay()
+                let word = (design.vocabFront == "Serendipity" || design.vocabFront.isEmpty) ? daily.word : design.vocabFront
+                SystemDataManager.shared.speakEnglish(word)
+            } label: {
+                Label("Nghe phát âm tiếng Anh", systemImage: "speaker.wave.2.fill")
+            }
+            .buttonStyle(.borderedProminent)
+        case .healthSteps:
+            Button {
+                SystemDataManager.shared.requestHealthAccess()
+            } label: {
+                Label("Đồng bộ bước chân từ Sức khỏe", systemImage: "heart.fill")
+            }
+            .buttonStyle(.borderedProminent)
         default:
             EmptyView()
         }
@@ -356,6 +403,10 @@ struct WidgetEditorView: View {
                         CustomCanvasElement(kind: .text, text: "ÂL {lunar}", fontSize: 16, x: 0.5, y: 0.5)
                     )
                 }
+            }
+        case .focusTimer, .kidsTimer:
+            Section("Thời lượng hẹn giờ") {
+                Stepper("Số phút: \(design.focusMinutes) phút", value: $design.focusMinutes, in: 1...180)
             }
         default:
             EmptyView()

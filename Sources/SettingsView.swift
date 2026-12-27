@@ -3,6 +3,7 @@ import WidgetKit
 
 struct SettingsView: View {
     @EnvironmentObject var store: NeedgetsStore
+    @StateObject private var sys = SystemDataManager.shared
     @State private var selectedCity = "Hà Nội"
     @State private var reloadedNotice = false
 
@@ -26,12 +27,73 @@ struct SettingsView: View {
                             .font(.title2)
                             .foregroundColor(.yellow)
                         VStack(alignment: .leading, spacing: 2) {
-                            Text("Needgets16 Pro · TrollStore Edition")
+                            Text("Needgets16 Pro · Full TrollStore")
                                 .font(.headline)
-                            Text("Đã mở khóa 100% tiện ích, Xưởng hình nền & Tự thiết kế cho iOS 16+")
+                            Text("165 ảnh nghệ thuật, Lịch Bloc Tranh Khắc, Tự đổi mỗi sáng, EventKit & HealthKit")
                                 .font(.caption)
                                 .foregroundColor(.secondary)
                         }
+                    }
+                    .padding(.vertical, 4)
+                }
+
+                Section("Hồ sơ Phong thủy & Thần số học") {
+                    DatePicker("Ngày sinh", selection: Binding(
+                        get: { sys.snapshot.birthDate },
+                        set: { sys.updateBirthDate($0) }
+                    ), displayedComponents: .date)
+                    let fs = FengShuiEngine.analyze(birthDate: sys.snapshot.birthDate)
+                    LabeledContent("Bản mệnh", value: "\(fs.userZodiacEmoji) Mệnh \(fs.userElement) · Tuổi \(fs.userZodiac)")
+                    LabeledContent("Thần số học", value: "Số \(fs.lifePathNumber) · \(fs.numerologyTitle)")
+                    LabeledContent("Cung Hoàng Đạo", value: fs.starSignVi)
+                }
+
+                Section("Kết nối dữ liệu thật trên iPhone") {
+                    Button {
+                        sys.requestCalendarAccess()
+                    } label: {
+                        HStack {
+                            Label("Apple Calendar (Lịch)", systemImage: "calendar")
+                            Spacer()
+                            Text(sys.calendarAuthorized ? "Đã bật (\(sys.snapshot.todayEvents.count) sự kiện)" : "Bật ngay")
+                                .font(.caption)
+                                .foregroundColor(sys.calendarAuthorized ? .green : .accentColor)
+                        }
+                    }
+
+                    Button {
+                        sys.requestHealthAccess()
+                    } label: {
+                        HStack {
+                            Label("Sức khỏe (HealthKit)", systemImage: "heart.fill")
+                            Spacer()
+                            Text(sys.snapshot.health.isAuthorized ? "\(sys.snapshot.health.steps) bước" : "Bật ngay")
+                                .font(.caption)
+                                .foregroundColor(sys.snapshot.health.isAuthorized ? .green : .accentColor)
+                        }
+                    }
+
+                    Button {
+                        sys.refreshNowPlaying()
+                    } label: {
+                        HStack {
+                            Label("Apple Music", systemImage: "music.note")
+                            Spacer()
+                            Text(sys.snapshot.music.title)
+                                .font(.caption)
+                                .foregroundColor(.secondary)
+                                .lineLimit(1)
+                        }
+                    }
+                }
+
+                Section("Tự đổi hình nền Lịch Bloc mỗi sáng (Phím tắt)") {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text("Thiết lập 1 lần trong app Phím tắt (Shortcuts) trên iOS 16:")
+                            .font(.caption.bold())
+                        Text("1. Mở Phím tắt › Tự động hóa › Tạo mục tự động hóa cá nhân › Thời gian trong ngày (06:00 hằng ngày).\n2. Thêm tác vụ: tìm “Needgets” › chọn “Lấy hình nền Lịch Bloc hôm nay”.\n3. Thêm tác vụ tiếp theo: “Chuyển đổi giữa các hình nền” hoặc “Đặt ảnh hình nền” (chọn Màn hình khóa, tắt Hỏi trước khi chạy).")
+                            .font(.caption)
+                            .foregroundColor(.secondary)
                     }
                     .padding(.vertical, 4)
                 }
@@ -63,24 +125,10 @@ struct SettingsView: View {
                         WidgetCenter.shared.reloadAllTimelines()
                         reloadedNotice = true
                     } label: {
-                        Label("Làm mới toàn bộ tiện ích trên Màn hình chính", systemImage: "arrow.clockwise")
+                        Label("Làm mới toàn bộ tiện ích Màn hình chính & khóa", systemImage: "arrow.clockwise")
                     }
-
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text("Cách thêm tiện ích trên iOS 16:")
-                            .font(.caption.bold())
-                        Text("1. Nhấn giữ Màn hình chính hoặc Màn hình khóa › chạm dấu +.\n2. Tìm “Needgets” và chọn cỡ Nhỏ, Vừa, Lớn hoặc Tiện ích Màn hình khóa.\n3. Sắp xếp thứ tự tiện ích trong tab “Tiện ích” (Vị trí #1, #2, #3...).")
-                            .font(.caption)
-                            .foregroundColor(.secondary)
-                    }
-                    .padding(.vertical, 4)
-                }
-
-                Section("Thông tin bản dựng") {
-                    LabeledContent("Phiên bản", value: "1.9.3 (iOS 16 Clone)")
-                    LabeledContent("Bundle ID", value: "com.local.needgets16")
+                    LabeledContent("Phiên bản", value: "1.9.3-b5 (Full iOS 16)")
                     LabeledContent("App Group", value: NeedgetsStore.appGroupID)
-                    LabeledContent("Hỗ trợ", value: "iOS 16.0+ · TrollStore")
                 }
             }
             .navigationTitle("Cài đặt")
