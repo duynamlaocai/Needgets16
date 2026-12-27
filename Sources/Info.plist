@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleDevelopmentRegion</key>
+    <string>vi</string>
+    <key>CFBundleDisplayName</key>
+    <string>Needgets</string>
+    <key>CFBundleExecutable</key>
+    <string>$(EXECUTABLE_NAME)</string>
+    <key>CFBundleIdentifier</key>
+    <string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+    <key>CFBundleInfoDictionaryVersion</key>
+    <string>6.0</string>
+    <key>CFBundleName</key>
+    <string>$(PRODUCT_NAME)</string>
+    <key>CFBundlePackageType</key>
+    <string>APPL</string>
+    <key>CFBundleShortVersionString</key>
+    <string>$(MARKETING_VERSION)</string>
+    <key>CFBundleVersion</key>
+    <string>$(CURRENT_PROJECT_VERSION)</string>
+    <key>LSRequiresIPhoneOS</key>
+    <true/>
+    <key>MinimumOSVersion</key>
+    <string>16.0</string>
+    <key>UIAppFonts</key>
+    <array>
+        <string>PlaywriteUSTrad.ttf</string>
+    </array>
+    <key>CFBundleURLTypes</key>
+    <array>
+        <dict>
+            <key>CFBundleURLName</key>
+            <string>com.local.needgets16</string>
+            <key>CFBundleURLSchemes</key>
+            <array>
+                <string>needgets16</string>
+                <string>needgets</string>
+            </array>
+        </dict>
+    </array>
+    <key>UIApplicationSceneManifest</key>
+    <dict>
+        <key>UIApplicationSupportsMultipleScenes</key>
+        <false/>
+    </dict>
+    <key>UILaunchScreen</key>
+    <dict>
+        <key>UIColorName</key>
+        <string></string>
+    </dict>
+    <key>UISupportedInterfaceOrientations</key>
+    <array>
+        <string>UIInterfaceOrientationPortrait</string>
+    </array>
+    <key>NSCalendarsUsageDescription</key>
+    <string>Needgets đọc sự kiện Lịch để hiển thị trên tiện ích và hình nền bảng tin. Dữ liệu không rời khỏi iPhone.</string>
+    <key>NSRemindersUsageDescription</key>
+    <string>Needgets đọc Lời nhắc để hiển thị việc cần làm trên tiện ích và hình nền.</string>
+    <key>NSPhotoLibraryUsageDescription</key>
+    <string>Needgets chọn ảnh của bạn để làm tiện ích ảnh và hình nền.</string>
+    <key>NSPhotoLibraryAddUsageDescription</key>
+    <string>Needgets lưu hình nền bạn tạo trong Xưởng hình nền vào Thư viện ảnh.</string>
+    <key>NSLocationWhenInUseUsageDescription</key>
+    <string>Needgets dùng vị trí hiện tại để cập nhật thời tiết, mặt trời mọc/lặn và chỉ số không khí AQI.</string>
+    <key>NSHealthShareUsageDescription</key>
+    <string>Needgets đọc số bước chân, quãng đường, năng lượng và giấc ngủ để hiển thị trên tiện ích Sức khỏe.</string>
+    <key>NSAppleMusicUsageDescription</key>
+    <string>Needgets hiển thị bài hát đang phát từ ứng dụng Nhạc trên tiện ích Âm nhạc.</string>
+</dict>
+</plist>
