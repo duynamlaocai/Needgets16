@@ -421,8 +421,8 @@ struct WorkdayWidgetCard: View {
         let minute = cal.component(.minute, from: date)
         let nowMin = Double(hour * 60 + minute)
         let startMin = Double(design.workdayStartHour * 60)
-        var endMin = Double(design.workdayEndHour * 60)
-        if endMin <= startMin { endMin += 24 * 60 }
+        let rawEndMin = Double(design.workdayEndHour * 60)
+        let endMin = rawEndMin <= startMin ? rawEndMin + 24 * 60 : rawEndMin
         let progress = max(0, min(1, (nowMin - startMin) / max(1, endMin - startMin)))
         let pct = Int(round(progress * 100))
 
