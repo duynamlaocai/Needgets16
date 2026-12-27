@@ -48,11 +48,14 @@ jobs:
           rm -rf Payload *.ipa
           mkdir -p Payload
           cp -R build/Build/Products/Release-iphoneos/Needgets16.app Payload/
+          # Verify Info.plists preserved NSExtension & Privacy keys
+          plutil -p Payload/Needgets16.app/Info.plist | grep -E "NSPhotoLibraryAddUsageDescription|UIAppFonts|CFBundleDisplayName"
+          plutil -p Payload/Needgets16.app/PlugIns/Needgets16Widgets.appex/Info.plist | grep -E "NSExtensionPointIdentifier|CFBundleDisplayName"
           # Sign WidgetKit extension first, then main app (required for TrollStore iOS 16)
           if [ -d "Payload/Needgets16.app/PlugIns/Needgets16Widgets.appex" ]; then
-            ldid -Sentitlements-widget.plist Payload/Needgets16.app/PlugIns/Needgets16Widgets.appex/Needgets16Widgets
+            ldid -Sentitlements-widget.plist Payload/Needgets16.app/PlugIns/Needgets16Widgets.appex
           fi
-          ldid -Sentitlements.plist Payload/Needgets16.app/Needgets16
+          ldid -Sentitlements.plist Payload/Needgets16.app
           zip -qry "${IPA_NAME}" Payload
 
       - name: Upload TrollStore IPA Artifact

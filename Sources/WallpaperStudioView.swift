@@ -96,7 +96,7 @@ struct WallpaperStudioView: View {
                                         let isSelected = (customPhoto == nil && selectedArt.id == item.id)
                                         VStack(spacing: 5) {
                                             Group {
-                                                if let ui = item.loadImage() {
+                                                if let ui = item.loadThumbnail() {
                                                     Image(uiImage: ui)
                                                         .resizable()
                                                         .scaledToFill()

@@ -22,8 +22,6 @@ targets:
       - path: Sources/ArtWallpapers
         type: folder
         buildPhase: resources
-    info:
-      path: Sources/Info.plist
     entitlements:
       path: entitlements.plist
     dependencies:
@@ -31,11 +29,12 @@ targets:
         embed: true
     settings:
       base:
+        INFOPLIST_FILE: Sources/Info.plist
         PRODUCT_BUNDLE_IDENTIFIER: com.local.needgets16
         PRODUCT_NAME: Needgets16
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         MARKETING_VERSION: "1.9.3"
-        CURRENT_PROJECT_VERSION: "3"
+        CURRENT_PROJECT_VERSION: "4"
         SWIFT_VERSION: "5.10"
         GENERATE_INFOPLIST_FILE: NO
         CODE_SIGNING_ALLOWED: NO
@@ -43,7 +42,6 @@ targets:
         CODE_SIGN_IDENTITY: ""
         SUPPORTED_PLATFORMS: iphoneos
         TARGETED_DEVICE_FAMILY: "1,2"
-        INFOPLIST_KEY_CFBundleDisplayName: Needgets
 
   Needgets16Widgets:
     type: app-extension
@@ -58,16 +56,15 @@ targets:
       - path: Widgets
         excludes:
           - Info.plist
-    info:
-      path: Widgets/Info.plist
     entitlements:
       path: entitlements-widget.plist
     settings:
       base:
+        INFOPLIST_FILE: Widgets/Info.plist
         PRODUCT_BUNDLE_IDENTIFIER: com.local.needgets16.widgets
         PRODUCT_NAME: Needgets16Widgets
         MARKETING_VERSION: "1.9.3"
-        CURRENT_PROJECT_VERSION: "3"
+        CURRENT_PROJECT_VERSION: "4"
         SWIFT_VERSION: "5.10"
         GENERATE_INFOPLIST_FILE: NO
         CODE_SIGNING_ALLOWED: NO

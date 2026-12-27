@@ -11,6 +11,17 @@ enum ArtCategory: String, CaseIterable, Identifiable {
     var id: String { rawValue }
 }
 
+private final class ArtImageCache {
+    static let shared = ArtImageCache()
+    let thumbs = NSCache<NSString, UIImage>()
+    let full = NSCache<NSString, UIImage>()
+
+    private init() {
+        thumbs.countLimit = 80
+        full.countLimit = 4
+    }
+}
+
 struct ArtWallpaperItem: Identifiable, Hashable {
     let id: String
     let fileName: String
@@ -18,18 +29,34 @@ struct ArtWallpaperItem: Identifiable, Hashable {
     let category: ArtCategory
     let isDarkText: Bool
 
-    func loadImage() -> UIImage? {
+    private func fileURL() -> URL? {
         let base = (fileName as NSString).deletingPathExtension
         let ext = (fileName as NSString).pathExtension
-        if let url = Bundle.main.url(forResource: base, withExtension: ext, subdirectory: "ArtWallpapers"),
-           let img = UIImage(contentsOfFile: url.path) {
-            return img
+        if let url = Bundle.main.url(forResource: base, withExtension: ext, subdirectory: "ArtWallpapers") {
+            return url
         }
-        if let url = Bundle.main.url(forResource: base, withExtension: ext),
-           let img = UIImage(contentsOfFile: url.path) {
-            return img
+        return Bundle.main.url(forResource: base, withExtension: ext)
+    }
+
+    func loadThumbnail() -> UIImage? {
+        let key = fileName as NSString
+        if let cached = ArtImageCache.shared.thumbs.object(forKey: key) {
+            return cached
         }
-        return nil
+        guard let url = fileURL(), let img = UIImage(contentsOfFile: url.path) else { return nil }
+        let thumb = img.preparingThumbnail(of: CGSize(width: 160, height: 240)) ?? img
+        ArtImageCache.shared.thumbs.setObject(thumb, forKey: key)
+        return thumb
+    }
+
+    func loadImage() -> UIImage? {
+        let key = fileName as NSString
+        if let cached = ArtImageCache.shared.full.object(forKey: key) {
+            return cached
+        }
+        guard let url = fileURL(), let img = UIImage(contentsOfFile: url.path) else { return nil }
+        ArtImageCache.shared.full.setObject(img, forKey: key)
+        return img
     }
 }
 
