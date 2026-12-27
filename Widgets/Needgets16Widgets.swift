@@ -28,7 +28,6 @@ struct SlotTimelineProvider: TimelineProvider {
     func getTimeline(in context: Context, completion: @escaping (Timeline<NeedgetsEntry>) -> Void) {
         let now = Date()
         var entries: [NeedgetsEntry] = []
-        // Refresh every 15 minutes for the next 2 hours + midnight boundary
         for step in 0..<8 {
             if let nextDate = Calendar.current.date(byAdding: .minute, value: step * 15, to: now) {
                 entries.append(makeEntry(for: nextDate))
@@ -65,12 +64,15 @@ struct NeedgetsWidgetEntryView: View {
             switch family {
             case .accessoryCircular:
                 LockScreenWidgetView(design: entry.design, date: entry.date, isCircular: true)
+                    .widgetAccentable()
                     .needgetsWidgetBackground { Color.clear }
             case .accessoryInline:
                 LockScreenWidgetView(design: entry.design, date: entry.date, isInline: true)
+                    .widgetAccentable()
                     .needgetsWidgetBackground { Color.clear }
             case .accessoryRectangular:
                 LockScreenWidgetView(design: entry.design, date: entry.date)
+                    .widgetAccentable()
                     .needgetsWidgetBackground { Color.clear }
             case .systemMedium:
                 WidgetRendererView(
@@ -125,6 +127,34 @@ struct NeedgetsWidgetEntryView: View {
     }
 }
 
+/// Primary widget supporting ALL iOS 16 Home Screen AND Lock Screen families.
+struct NeedgetsLunarDedicatedWidget: Widget {
+    let kind = "com.local.needgets16.lunar"
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: kind, provider: SlotTimelineProvider(slotIndex: nil, fallbackKind: .lunarCalendar)) { entry in
+            NeedgetsWidgetEntryView(entry: entry)
+        }
+        .configurationDisplayName("Lịch Âm Dương")
+        .description("Lịch Vạn Niên, Can Chi & Giờ Hoàng Đạo cho Màn hình chính & Màn hình khóa.")
+        .supportedFamilies([
+            .systemSmall, .systemMedium, .systemLarge,
+            .accessoryCircular, .accessoryRectangular, .accessoryInline
+        ])
+    }
+}
+
+struct NeedgetsLockScreenWidget: Widget {
+    let kind = "com.local.needgets16.lockscreen"
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: kind, provider: SlotTimelineProvider(slotIndex: nil, fallbackKind: .lunarCalendar)) { entry in
+            NeedgetsWidgetEntryView(entry: entry)
+        }
+        .configurationDisplayName("Âm Lịch Màn Hình Khóa")
+        .description("Ngày Âm lịch, Can Chi và Giờ Hoàng Đạo trên Màn hình khóa iOS 16.")
+        .supportedFamilies([.accessoryCircular, .accessoryRectangular, .accessoryInline])
+    }
+}
+
 struct NeedgetsSlot1Widget: Widget {
     let kind = "com.local.needgets16.slot1"
     var body: some WidgetConfiguration {
@@ -133,7 +163,10 @@ struct NeedgetsSlot1Widget: Widget {
         }
         .configurationDisplayName("Needgets #1")
         .description("Hiển thị tiện ích vị trí #1 trong Tiện ích của tôi.")
-        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
+        .supportedFamilies([
+            .systemSmall, .systemMedium, .systemLarge,
+            .accessoryCircular, .accessoryRectangular, .accessoryInline
+        ])
     }
 }
 
@@ -161,37 +194,13 @@ struct NeedgetsSlot3Widget: Widget {
     }
 }
 
-struct NeedgetsLunarDedicatedWidget: Widget {
-    let kind = "com.local.needgets16.lunar"
-    var body: some WidgetConfiguration {
-        StaticConfiguration(kind: kind, provider: SlotTimelineProvider(slotIndex: nil, fallbackKind: .lunarCalendar)) { entry in
-            NeedgetsWidgetEntryView(entry: entry)
-        }
-        .configurationDisplayName("Lịch Âm Dương")
-        .description("Lịch Vạn Niên, Can Chi & Giờ Hoàng Đạo.")
-        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
-    }
-}
-
-struct NeedgetsLockScreenWidget: Widget {
-    let kind = "com.local.needgets16.lockscreen"
-    var body: some WidgetConfiguration {
-        StaticConfiguration(kind: kind, provider: SlotTimelineProvider(slotIndex: nil, fallbackKind: .lunarCalendar)) { entry in
-            NeedgetsWidgetEntryView(entry: entry)
-        }
-        .configurationDisplayName("Âm Lịch Màn Hình Khóa")
-        .description("Xem nhanh ngày Âm lịch, Can Chi và Giờ Hoàng Đạo trên Màn hình khóa iOS 16.")
-        .supportedFamilies([.accessoryCircular, .accessoryRectangular, .accessoryInline])
-    }
-}
-
 @main
 struct Needgets16WidgetsBundle: WidgetBundle {
     var body: some Widget {
+        NeedgetsLunarDedicatedWidget()
+        NeedgetsLockScreenWidget()
         NeedgetsSlot1Widget()
         NeedgetsSlot2Widget()
         NeedgetsSlot3Widget()
-        NeedgetsLunarDedicatedWidget()
-        NeedgetsLockScreenWidget()
     }
 }
